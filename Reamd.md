@@ -334,3 +334,154 @@ function SearchInput() {
 
 ```
 
+# Higher-order component
+
+# React.memo vs useMemo vs useCallback
+
+Feature	     React.memo	   useMemo	  useCallback
+Memoizes	  Component	    Computed value	   Function reference
+Type	   Higher-order component	Hook	Hook
+Purpose	  Skip unnecessary renders	Avoid expensive recalculations	Maintain   stable function references
+Comparison	Props	Dependencies	Dependencies
+Example	   memo(Child)	useMemo(() => calculate(), [])	useCallback(fn, [])
+
+```
+import { useState, memo } from "react";
+
+// function Child({ count }: any) {
+//     console.log("Child rendered !");
+//     return <div>Count: {count}</div>;
+// }
+
+const Child = memo(function Child({ count }: any) {
+    console.log("Child rendered");
+
+    return <>
+        <div>Count: {count}</div>
+
+    </>
+});
+
+export default function Parent() {
+    const [a, setA] = useState(0);
+    const [b, setB] = useState(0);
+
+    console.log("Parent rendered !")
+
+    return (
+        <>
+            <h1>Count of A : {a}</h1>
+            <Child count={a} />
+            <button onClick={() => setA(a + 1)}>Update A</button>
+            <h1>Count of B : {b}</h1>
+            <button onClick={() => setB(b + 1)}>Update B</button>
+        </>
+    );
+}
+
+
+// Update to
+
+// const Child = memo(function Child({ count }: any) {
+//     console.log("Child rendered");
+//     return <div>Count: {count}</div>;
+// });
+
+
+
+
+```
+- note : React.memo() cannot skip the render because the function prop has a new reference
+
+## Remember these three lines:
+- React.memo → Avoid unnecessary component rendering.
+- useMemo → Avoid unnecessary value recalculation.
+- useCallback → Maintain a stable function reference
+
+```
+
+// Memoize a component
+const Child = memo(ChildComponent);
+
+// Memoize a calculated value
+const total = useMemo(() => calculateTotal(items), [items]);
+
+// Memoize a function reference
+const handleClick = useCallback(() => {
+    console.log("Clicked");
+}, []);
+
+```
+
+- `useCallback` does not prevent JavaScript from creating a function. React returns the previously cached function when the dependencies remain unchanged.
+
+# Understand function reference in JavaScript
+const fn1 = () => console.log("Hello");
+const fn2 = () => console.log("Hello");
+
+console.log(fn1 === fn2); // false
+
+
+```
+
+import { useState, memo } from "react";
+
+const Child = memo(function Child({ onIncrement }: any) {
+    console.log("Child rendered");
+
+    return (
+        <button onClick={onIncrement}>
+            Increment Count
+        </button>
+    );
+});
+
+export default function Parent() {
+    const [count, setCount] = useState(0);
+    const [theme, setTheme] = useState(false);
+
+    console.log("Parent rendered");
+
+    const increment = () => {
+        setCount(prev => prev + 1);
+    };
+
+    return (
+        <>
+            <h1>Count: {count}</h1>
+            <h2>Theme: {theme ? "Dark" : "Light"}</h2>
+
+            <Child onIncrement={increment} />
+
+            <button onClick={() => setTheme(prev => !prev)}>
+                Change Theme
+            </button>
+        </>
+    );
+}
+
+```
+
+
+# Hooks
+## useRef
+- useRef stores a mutable value that persists across renders without scheduling a re-render when changed.
+
+```
+
+function SearchInput() {
+  const inputRef = useRef(null);
+
+  function focusInput() {
+    inputRef.current.focus();
+  }
+
+  return (
+    <>
+      <input ref={inputRef} />
+      <button onClick={focusInput}>Focus</button>
+    </>
+  );
+}
+
+```
